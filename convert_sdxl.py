@@ -2,21 +2,21 @@ import gc
 from optimum.intel.openvino import OVStableDiffusionXLPipeline
 
 model_id = "stabilityai/stable-diffusion-xl-base-1.0"
-local_model_dir = "./sdxl_ov_fp16"
+local_model_dir = "./sdxl_ov_int8_1024x640"
 
-print("Exporting int8 SDXL model to OpenVINO FP16 (CPU only)...")
+print("Exporting & quantizing SDXL to 8-bit OpenVINO IR (CPU only)...")
 pipeline = OVStableDiffusionXLPipeline.from_pretrained(
     model_id,
     export=True,
     device="CPU",
     compile=False,
-    ov_config={"INFERENCE_PRECISION_HINT": "f16"}
+    load_in_8bit=True
 )
 
-# Lock resolution to 768x768 before saving
-pipeline.reshape(batch_size=1, height=768, width=768, num_images_per_prompt=1)
+# Lock resolution to exact 16:10 (1920x1200 aspect ratio)
+pipeline.reshape(batch_size=1, height=640, width=1024, num_images_per_prompt=1)
 
-print(f"Saving int8 FP16 model to {local_model_dir}...")
+print(f"Saving converted model to {local_model_dir}...")
 pipeline.save_pretrained(local_model_dir)
 
 del pipeline
