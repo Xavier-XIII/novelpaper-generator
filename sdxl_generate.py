@@ -1,4 +1,5 @@
 import gc
+import sys
 import os
 import subprocess
 from PIL import Image
@@ -11,7 +12,8 @@ upscaler_bin = os.path.join(upscaler_dir, "realesrgan-ncnn-vulkan")
 print("Loading 8-bit 16:10 SDXL model onto iGPU...")
 pipeline = OVStableDiffusionXLPipeline.from_pretrained(local_model_dir, device="GPU")
 
-prompt = "Powerful red electric arc, detailed spreading, multiple smaller arcs, angular, bright red coloring, background irregular dark black"
+prompt = sys.argv[1] if len(sys.argv) > 1 else "Powerful red electric arc, detailed spreading, multiple smaller arcs, angular, bright red coloring, background irregular dark black"
+
 print("Generating 1024x640 base image...")
 image = pipeline(
     prompt,
@@ -22,7 +24,8 @@ image = pipeline(
 
 raw_path = os.path.abspath("temp_1024x640.png")
 upscaled_4x_path = os.path.abspath("temp_4096x2560.png")
-final_path = os.path.abspath("wallpaper_1920x1200.png")
+final_path = sys.argv[2] if len(sys.argv) > 2 else os.path.abspath("wallpaper_1920x1200.png")
+
 
 image.save(raw_path)
 
